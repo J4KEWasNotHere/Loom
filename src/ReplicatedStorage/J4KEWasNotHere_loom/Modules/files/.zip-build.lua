@@ -6,6 +6,7 @@ local HttpService = game:GetService("HttpService")
 local json_formatter = require("../files/.json-formatter")
 local toml_formatter = require("../files/.toml-formatter")
 local model_json = require("../files/.model.json")
+local importRbx = require("../external/version-control/.import")
 
 -- Packages
 local zzlib = require("../../Packages/ZZLib")
@@ -355,6 +356,37 @@ local function remapPhysicalPath(path, mappings)
 	return path
 end
 
+---- Binary / XML models ------------------------------------------------------
+
+local function isRbxFile(name)
+	return name:lower():match("%.rbxmx?$") ~= nil
+end
+
+--[[
+	Deserializes a .rbxm/.rbxmx entry into a single instance called `name`.
+	Like Rojo, a lone root instance takes the file (or project key) name.
+	Multiple roots are wrapped in a Folder.
+]]
+local function buildRbxModel(name, content)
+	local ok, result = importRbx(content)
+	if not ok then
+		return nil, tostring(result)
+	end
+	if #result == 0 then
+		return nil, "file contains no instances"
+	end
+
+	local object = result[1]
+	if #result > 1 then
+		object = Instance.new("Folder")
+		for _, child in ipairs(result) do
+			child.Parent = object
+		end
+	end
+	object.Name = name
+	return object
+end
+
 ---- Importer ---------------------------------------------------------------
 
 local function getShortPackageName(toml)
@@ -413,6 +445,7 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 			and not isModel
 			and not isProject
 		local isDir = name:match("/$") ~= nil
+		local isRbx = isRbxFile(name)
 
 		if isDir then
 			skipped += 1
@@ -430,7 +463,15 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 			continue
 		end
 
-		if not isLuau and not isJson and not isWally and not isPackageJson and not isMeta and not isModel then
+		if
+			not isLuau
+			and not isJson
+			and not isWally
+			and not isPackageJson
+			and not isMeta
+			and not isModel
+			and not isRbx
+		then
 			skipped += 1
 			continue
 		end
@@ -510,6 +551,44 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 			continue
 		end
 
+		if isRbx then
+			-- A $path pointing straight at this file remaps to the project
+			-- key, which has no extension. Files inside a folder keep theirs.
+			local logicalPath =
+				remapPhysicalPath(name, pathMappings):gsub("%.[rR][bB][xX][mM][xX]?$", "")
+			local isPackageRoot = logicalPath == ""
+			if isPackageRoot then
+				logicalPath = name:match("([^/]+)%.%w+$") or name
+			end
+
+			local modelDir, modelName = logicalPath:match("^(.*)/([^/]+)$")
+			if not modelDir then
+				modelDir, modelName = "", logicalPath
+			end
+
+			local object, err = buildRbxModel(modelName, content)
+			if not object then
+				warn(`[ZipImporter] Failed to deserialize "{name}": {err}`)
+				ZipBuild.__log(`[ZipImporter] Failed to deserialize "{name}": {err}`)
+				skipped += 1
+				continue
+			end
+
+			object.Parent = resolveParent(root, modelDir, folderCache)
+			createdByKey[logicalPath] = object
+			if not folderCache[logicalPath] then
+				folderCache[logicalPath] = object
+			end
+
+			if isPackageRoot and not rootInit and object:IsA("ModuleScript") then
+				rootInit = object
+			end
+
+			ZipBuild.__log(`[ZipImporter] Imported {object.ClassName} "{modelName}" from "{name}"`)
+			imported += 1
+			continue
+		end
+
 		-- Resolve path parts (remapped through the project file, if any)
 		local remappedName = remapPhysicalPath(name, pathMappings)
 		local dir, filename = remappedName:match("^(.*)/([^/]+)$")
@@ -553,7 +632,9 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 		if isJson then
 			local ok, result = pcall(json_formatter.toLuau, content)
 			if not ok then
-				ZipBuild.__log(`[ZipImporter] Failed to parse JSON file "{name}": {tostring(result)}`)
+				ZipBuild.__log(
+					`[ZipImporter] Failed to parse JSON file "{name}": {tostring(result)}`
+				)
 				skipped += 1
 				continue
 			end

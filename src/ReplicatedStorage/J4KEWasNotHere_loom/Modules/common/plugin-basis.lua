@@ -149,15 +149,15 @@ return {
 		logger:log(`[{os.date("%H:%M:%S")}]: Started Loom!`)
 
 		local function setPage(page)
+			if page == "Settings" then
+				SettingsState:set(settingsService:read())
+			end
 			CurrentPage:set(tostring(page))
 		end
 
 		local function updateSettings(key, value)
-			local current = settingsService:read()
-			local updated = table.clone(current)
-			updated[key] = value
-			settingsService:write(updated)
-			SettingsState:set(updated)
+			settingsService:set(key, value)
+			SettingsState:set(settingsService:read())
 		end
 
 		local function addQueuedPackage(entry)
@@ -495,6 +495,10 @@ return {
 
 		return function()
 			widgetsEnabled:set(not widgetsEnabled:get(false))
+
+			if widgetsEnabled:get(false) then
+				SettingsState:set(settingsService:read())
+			end
 
 			if not widgetsEnabled:get() then
 				logger:clear()

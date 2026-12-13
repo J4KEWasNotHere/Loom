@@ -12,6 +12,19 @@ local DEFAULT_SETTINGS = {
 
 local instance = nil
 
+local STORE_NAME = "__loom_settings"
+
+local function getPlaceStore(create)
+	local testService = game:GetService("TestService")
+	local store = testService:FindFirstChild(STORE_NAME)
+	if not store and create then
+		store = Instance.new("Configuration")
+		store.Name = STORE_NAME
+		store.Parent = testService
+	end
+	return store
+end
+
 function PluginSettingsService.new(pluginInstance)
 	local self = setmetatable({
 		_store = {},
@@ -61,7 +74,18 @@ function PluginSettingsService.getInstance()
 end
 
 function PluginSettingsService:set(key, value)
+	if self:get(key) == value then
+		return
+	end
 	self._store[key] = value
+
+	local ok, err = pcall(function()
+		getPlaceStore(true):SetAttribute(key, value)
+	end)
+	if not ok then
+		warn(`[Loom-Settings]: Saving "{key}" to TestService failed: {err}`)
+	end
+
 	if self._plugin then
 		local full = ("%s.%s"):format(self._prefix, key)
 		local ok, err = pcall(function()
@@ -74,6 +98,26 @@ function PluginSettingsService:set(key, value)
 end
 
 function PluginSettingsService:get(key, fallback)
+	local found = nil
+	if self._plugin then
+		local ok, stored = pcall(function()
+			return self._plugin:GetSetting(("%s.%s"):format(self._prefix, key))
+		end)
+		if ok then
+			found = stored
+		end
+	end
+
+	if found == nil then
+		local store = getPlaceStore(false)
+		if store then
+			found = store:GetAttribute(key)
+		end
+	end
+	if found ~= nil then
+		self._store[key] = found
+	end
+
 	local value = self._store[key]
 	if value == nil then
 		if fallback ~= nil then

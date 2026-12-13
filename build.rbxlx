@@ -24,24 +24,24 @@
 			</Vector3>
 			<float name="Gravity">196.199997</float>
 			<token name="IKControlConstraintSupport">0</token>
-			<token name="ImprovedAnimationConstraint">0</token>
 			<token name="ImprovedPhysicsReplication">0</token>
+			<token name="InputSinkEnabled">0</token>
 			<token name="LayeredClothingCacheOptimizations">0</token>
 			<token name="LuauTypeCheckMode">0</token>
 			<token name="MapTVRemoteToGamepadKeycodes">0</token>
 			<token name="MeshPartHeadsAndAccessories">0</token>
 			<token name="MeshStreamingAndImprovedLods">0</token>
 			<token name="ModelStreamingBehavior">0</token>
+			<token name="NextGenerationPhysicsSolver">0</token>
 			<token name="NextGenerationReplication">0</token>
+			<token name="ParticlesUseDynamicWind">0</token>
 			<token name="PathfindingUseImprovedSearch">0</token>
 			<token name="PhysicsSteppingMethod">0</token>
 			<token name="PlayerCharacterDestroyBehavior">0</token>
 			<token name="PlayerScriptsUseInputActionSystem">0</token>
 			<token name="PredictiveStreamingMode">0</token>
-			<token name="PrimalPhysicsSolver">0</token>
 			<token name="RejectCharacterDeletions">0</token>
 			<token name="RenderingCacheOptimizations">0</token>
-			<token name="ReplicateInstanceDestroySetting">0</token>
 			<token name="ReplicationFrequency">0</token>
 			<token name="ReplicationThroughput">0</token>
 			<token name="Retargeting">0</token>
@@ -57,7 +57,6 @@
 			<token name="TouchEventsUseCollisionGroups">0</token>
 			<bool name="TouchesUseCollisionGroups">false</bool>
 			<token name="UseFixedSimulation">0</token>
-			<token name="UseInputSink">0</token>
 			<token name="UseNewLuauTypeSolver">1</token>
 			<token name="ValidateEnabledProximityPrompt">0</token>
 			<bool name="AutoSimulate">true</bool>
@@ -74,6 +73,9 @@
 				<Y>0</Y>
 				<Z>0</Z>
 			</Vector3>
+			<Content name="ExplorerIconContent">
+				<null></null>
+			</Content>
 			<token name="LevelOfDetail">0</token>
 			<CoordinateFrame name="ModelMeshCFrame">
 				<X>0</X>
@@ -100,6 +102,7 @@
 			<Ref name="PrimaryPart">null</Ref>
 			<float name="ScaleFactor">1</float>
 			<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+			<SharedString name="SlimNormalizationData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 			<OptionalCoordinateFrame name="WorldPivotData">
 				<CFrame>
 					<X>0</X>
@@ -282,7 +285,7 @@ gcLgc4RKxr21zq2UlJSM]]></BinaryString>
 				<bool name="HeadLocked">true</bool>
 				<float name="HeadScale">1</float>
 				<token name="OrthographicMode">0</token>
-				<float name="OrthographicSize">300</float>
+				<float name="OrthographicSize">35</float>
 				<token name="ProjectionType">0</token>
 				<bool name="VRTiltAndRollEnabled">false</bool>
 				<float name="ViewStretch">1</float>
@@ -744,6 +747,7 @@ gcLgc4RKxr21zq2UlJSM]]></BinaryString>
 			<string name="EmulatedCountryCode"></string>
 			<string name="EmulatedGameLocale"></string>
 			<bool name="PlayerEmulationEnabled">false</bool>
+			<bool name="PrerollAdEnabled">false</bool>
 			<bool name="PseudolocalizationEnabled">false</bool>
 			<BinaryString name="SerializedEmulatedPolicyInfo"></BinaryString>
 			<int name="TextElongationFactor">0</int>
@@ -859,6 +863,7 @@ gcLgc4RKxr21zq2UlJSM]]></BinaryString>
 	<Item class="StarterGui" referent="RBX4B1134969751484CA2AAD558FEB1C9B9">
 		<Properties>
 			<token name="ClipsDescendantsSupportsRotation">0</token>
+			<token name="InteractionMode">0</token>
 			<bool name="ResetPlayerGuiOnSpawn">true</bool>
 			<token name="RtlTextSupport">0</token>
 			<token name="ScreenOrientation">2</token>
@@ -1152,6 +1157,9 @@ gcLgc4RKxr21zq2UlJSM]]></BinaryString>
 		</Properties>
 		<Item class="Folder" referent="1">
 			<Properties>
+				<Content name="ExplorerIconContent">
+					<null></null>
+				</Content>
 				<Color3 name="IconTint">
 					<R>0</R>
 					<G>0</G>
@@ -1169,6 +1177,9 @@ gcLgc4RKxr21zq2UlJSM]]></BinaryString>
 			</Properties>
 			<Item class="Folder" referent="2">
 				<Properties>
+					<Content name="ExplorerIconContent">
+						<null></null>
+					</Content>
 					<Color3 name="IconTint">
 						<R>0</R>
 						<G>0</G>
@@ -1186,6 +1197,9 @@ gcLgc4RKxr21zq2UlJSM]]></BinaryString>
 				</Properties>
 				<Item class="Folder" referent="3">
 					<Properties>
+						<Content name="ExplorerIconContent">
+							<null></null>
+						</Content>
 						<Color3 name="IconTint">
 							<R>0</R>
 							<G>0</G>
@@ -1380,6 +1394,9 @@ end]]></ProtectedString>
 				</Item>
 				<Item class="Folder" referent="7">
 					<Properties>
+						<Content name="ExplorerIconContent">
+							<null></null>
+						</Content>
 						<Color3 name="IconTint">
 							<R>0</R>
 							<G>0</G>
@@ -3856,6 +3873,9 @@ end
 					</Item>
 					<Item class="Folder" referent="24">
 						<Properties>
+							<Content name="ExplorerIconContent">
+								<null></null>
+							</Content>
 							<Color3 name="IconTint">
 								<R>0</R>
 								<G>0</G>
@@ -5261,6 +5281,9 @@ end]]></ProtectedString>
 					</Item>
 					<Item class="Folder" referent="37">
 						<Properties>
+							<Content name="ExplorerIconContent">
+								<null></null>
+							</Content>
 							<Color3 name="IconTint">
 								<R>0</R>
 								<G>0</G>
@@ -6160,6 +6183,9 @@ end]]></ProtectedString>
 			</Item>
 			<Item class="Folder" referent="50">
 				<Properties>
+					<Content name="ExplorerIconContent">
+						<null></null>
+					</Content>
 					<Color3 name="IconTint">
 						<R>0</R>
 						<G>0</G>
@@ -6177,6 +6203,9 @@ end]]></ProtectedString>
 				</Properties>
 				<Item class="Folder" referent="51">
 					<Properties>
+						<Content name="ExplorerIconContent">
+							<null></null>
+						</Content>
 						<Color3 name="IconTint">
 							<R>0</R>
 							<G>0</G>
@@ -7829,15 +7858,15 @@ return {
 		logger:log(`[{os.date("%H:%M:%S")}]: Started Loom!`)
 
 		local function setPage(page)
+			if page == "Settings" then
+				SettingsState:set(settingsService:read())
+			end
 			CurrentPage:set(tostring(page))
 		end
 
 		local function updateSettings(key, value)
-			local current = settingsService:read()
-			local updated = table.clone(current)
-			updated[key] = value
-			settingsService:write(updated)
-			SettingsState:set(updated)
+			settingsService:set(key, value)
+			SettingsState:set(settingsService:read())
 		end
 
 		local function addQueuedPackage(entry)
@@ -8176,6 +8205,10 @@ return {
 		return function()
 			widgetsEnabled:set(not widgetsEnabled:get(false))
 
+			if widgetsEnabled:get(false) then
+				SettingsState:set(settingsService:read())
+			end
+
 			if not widgetsEnabled:get() then
 				logger:clear()
 				logger:log(`[{os.date("%H:%M:%S")}]: Loom closed`)
@@ -8212,6 +8245,19 @@ local DEFAULT_SETTINGS = {
 }
 
 local instance = nil
+
+local STORE_NAME = "__loom_settings"
+
+local function getPlaceStore(create)
+	local testService = game:GetService("TestService")
+	local store = testService:FindFirstChild(STORE_NAME)
+	if not store and create then
+		store = Instance.new("Configuration")
+		store.Name = STORE_NAME
+		store.Parent = testService
+	end
+	return store
+end
 
 function PluginSettingsService.new(pluginInstance)
 	local self = setmetatable({
@@ -8262,7 +8308,18 @@ function PluginSettingsService.getInstance()
 end
 
 function PluginSettingsService:set(key, value)
+	if self:get(key) == value then
+		return
+	end
 	self._store[key] = value
+
+	local ok, err = pcall(function()
+		getPlaceStore(true):SetAttribute(key, value)
+	end)
+	if not ok then
+		warn(`[Loom-Settings]: Saving "{key}" to TestService failed: {err}`)
+	end
+
 	if self._plugin then
 		local full = ("%s.%s"):format(self._prefix, key)
 		local ok, err = pcall(function()
@@ -8275,6 +8332,26 @@ function PluginSettingsService:set(key, value)
 end
 
 function PluginSettingsService:get(key, fallback)
+	local found = nil
+	if self._plugin then
+		local ok, stored = pcall(function()
+			return self._plugin:GetSetting(("%s.%s"):format(self._prefix, key))
+		end)
+		if ok then
+			found = stored
+		end
+	end
+
+	if found == nil then
+		local store = getPlaceStore(false)
+		if store then
+			found = store:GetAttribute(key)
+		end
+	end
+	if found ~= nil then
+		self._store[key] = found
+	end
+
 	local value = self._store[key]
 	if value == nil then
 		if fallback ~= nil then
@@ -8325,6 +8402,9 @@ return PluginSettingsService
 					</Item>
 					<Item class="Folder" referent="RBXB45110D426BB4EF996DC6D9B32EE01E9">
 						<Properties>
+							<Content name="ExplorerIconContent">
+								<null></null>
+							</Content>
 							<Color3 name="IconTint">
 								<R>0</R>
 								<G>0</G>
@@ -8502,6 +8582,9 @@ end
 					</Item>
 					<Item class="Folder" referent="RBX548F8EA788F64429827114BD42B2CC97">
 						<Properties>
+							<Content name="ExplorerIconContent">
+								<null></null>
+							</Content>
 							<Color3 name="IconTint">
 								<R>0</R>
 								<G>0</G>
@@ -10171,6 +10254,9 @@ end
 				</Item>
 				<Item class="Folder" referent="57">
 					<Properties>
+						<Content name="ExplorerIconContent">
+							<null></null>
+						</Content>
 						<Color3 name="IconTint">
 							<R>0</R>
 							<G>0</G>
@@ -11474,6 +11560,9 @@ return WallySearch
 				</Item>
 				<Item class="Folder" referent="63">
 					<Properties>
+						<Content name="ExplorerIconContent">
+							<null></null>
+						</Content>
 						<Color3 name="IconTint">
 							<R>0</R>
 							<G>0</G>
@@ -11730,6 +11819,7 @@ local HttpService = game:GetService("HttpService")
 local json_formatter = require("../files/.json-formatter")
 local toml_formatter = require("../files/.toml-formatter")
 local model_json = require("../files/.model.json")
+local importRbx = require("../external/version-control/.import")
 
 -- Packages
 local zzlib = require("../../Packages/ZZLib")
@@ -12079,6 +12169,37 @@ local function remapPhysicalPath(path, mappings)
 	return path
 end
 
+---- Binary / XML models ------------------------------------------------------
+
+local function isRbxFile(name)
+	return name:lower():match("%.rbxmx?$") ~= nil
+end
+
+--[[
+	Deserializes a .rbxm/.rbxmx entry into a single instance called `name`.
+	Like Rojo, a lone root instance takes the file (or project key) name.
+	Multiple roots are wrapped in a Folder.
+]]
+local function buildRbxModel(name, content)
+	local ok, result = importRbx(content)
+	if not ok then
+		return nil, tostring(result)
+	end
+	if #result == 0 then
+		return nil, "file contains no instances"
+	end
+
+	local object = result[1]
+	if #result > 1 then
+		object = Instance.new("Folder")
+		for _, child in ipairs(result) do
+			child.Parent = object
+		end
+	end
+	object.Name = name
+	return object
+end
+
 ---- Importer ---------------------------------------------------------------
 
 local function getShortPackageName(toml)
@@ -12137,6 +12258,7 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 			and not isModel
 			and not isProject
 		local isDir = name:match("/$") ~= nil
+		local isRbx = isRbxFile(name)
 
 		if isDir then
 			skipped += 1
@@ -12154,7 +12276,15 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 			continue
 		end
 
-		if not isLuau and not isJson and not isWally and not isPackageJson and not isMeta and not isModel then
+		if
+			not isLuau
+			and not isJson
+			and not isWally
+			and not isPackageJson
+			and not isMeta
+			and not isModel
+			and not isRbx
+		then
 			skipped += 1
 			continue
 		end
@@ -12234,6 +12364,44 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 			continue
 		end
 
+		if isRbx then
+			-- A $path pointing straight at this file remaps to the project
+			-- key, which has no extension. Files inside a folder keep theirs.
+			local logicalPath =
+				remapPhysicalPath(name, pathMappings):gsub("%.[rR][bB][xX][mM][xX]?$", "")
+			local isPackageRoot = logicalPath == ""
+			if isPackageRoot then
+				logicalPath = name:match("([^/]+)%.%w+$") or name
+			end
+
+			local modelDir, modelName = logicalPath:match("^(.*)/([^/]+)$")
+			if not modelDir then
+				modelDir, modelName = "", logicalPath
+			end
+
+			local object, err = buildRbxModel(modelName, content)
+			if not object then
+				warn(`[ZipImporter] Failed to deserialize "{name}": {err}`)
+				ZipBuild.__log(`[ZipImporter] Failed to deserialize "{name}": {err}`)
+				skipped += 1
+				continue
+			end
+
+			object.Parent = resolveParent(root, modelDir, folderCache)
+			createdByKey[logicalPath] = object
+			if not folderCache[logicalPath] then
+				folderCache[logicalPath] = object
+			end
+
+			if isPackageRoot and not rootInit and object:IsA("ModuleScript") then
+				rootInit = object
+			end
+
+			ZipBuild.__log(`[ZipImporter] Imported {object.ClassName} "{modelName}" from "{name}"`)
+			imported += 1
+			continue
+		end
+
 		-- Resolve path parts (remapped through the project file, if any)
 		local remappedName = remapPhysicalPath(name, pathMappings)
 		local dir, filename = remappedName:match("^(.*)/([^/]+)$")
@@ -12277,7 +12445,9 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 		if isJson then
 			local ok, result = pcall(json_formatter.toLuau, content)
 			if not ok then
-				ZipBuild.__log(`[ZipImporter] Failed to parse JSON file "{name}": {tostring(result)}`)
+				ZipBuild.__log(
+					`[ZipImporter] Failed to parse JSON file "{name}": {tostring(result)}`
+				)
 				skipped += 1
 				continue
 			end
@@ -13349,6 +13519,9 @@ return JsonFormatter
 			</Item>
 			<Item class="Folder" referent="RBX51671313F63344CE8799459B58578F34">
 				<Properties>
+					<Content name="ExplorerIconContent">
+						<null></null>
+					</Content>
 					<Color3 name="IconTint">
 						<R>0</R>
 						<G>0</G>
@@ -13366,6 +13539,9 @@ return JsonFormatter
 				</Properties>
 				<Item class="Folder" referent="RBX551EDEDF3FBD4312B30B2710E1294ADD">
 					<Properties>
+						<Content name="ExplorerIconContent">
+							<null></null>
+						</Content>
 						<Color3 name="IconTint">
 							<R>0</R>
 							<G>0</G>
@@ -13383,6 +13559,9 @@ return JsonFormatter
 					</Properties>
 					<Item class="Folder" referent="RBXA958E86E83D547728364E61890C0935B">
 						<Properties>
+							<Content name="ExplorerIconContent">
+								<null></null>
+							</Content>
 							<Color3 name="IconTint">
 								<R>0</R>
 								<G>0</G>
@@ -13487,6 +13666,9 @@ return restrictRead("Fusion", {
 							</Properties>
 							<Item class="Folder" referent="RBX85365513BE34470089A2544DD1F882DE">
 								<Properties>
+									<Content name="ExplorerIconContent">
+										<null></null>
+									</Content>
 									<Color3 name="IconTint">
 										<R>0</R>
 										<G>0</G>
@@ -14632,6 +14814,9 @@ return unpackType]]></ProtectedString>
 							</Item>
 							<Item class="Folder" referent="RBXF0CC4E46A61741068A045116977B36F4">
 								<Properties>
+									<Content name="ExplorerIconContent">
+										<null></null>
+									</Content>
 									<Color3 name="IconTint">
 										<R>0</R>
 										<G>0</G>
@@ -14719,6 +14904,9 @@ return Oklab
 							</Item>
 							<Item class="Folder" referent="RBX43F55AB1B55A419CA03F3961684C80B8">
 								<Properties>
+									<Content name="ExplorerIconContent">
+										<null></null>
+									</Content>
 									<Color3 name="IconTint">
 										<R>0</R>
 										<G>0</G>
@@ -15007,6 +15195,9 @@ return useDependency]]></ProtectedString>
 							</Item>
 							<Item class="Folder" referent="RBX63A8B33BF3D64FDEBA558CED025729D9">
 								<Properties>
+									<Content name="ExplorerIconContent">
+										<null></null>
+									</Content>
 									<Color3 name="IconTint">
 										<R>0</R>
 										<G>0</G>
@@ -15775,6 +15966,9 @@ return {
 							</Item>
 							<Item class="Folder" referent="RBX2E464BF296624E488722C9B9F7A20D97">
 								<Properties>
+									<Content name="ExplorerIconContent">
+										<null></null>
+									</Content>
 									<Color3 name="IconTint">
 										<R>0</R>
 										<G>0</G>
@@ -16024,6 +16218,9 @@ return parseError]]></ProtectedString>
 							</Item>
 							<Item class="Folder" referent="RBXDF65068131C441E4940CB25B5FB68097">
 								<Properties>
+									<Content name="ExplorerIconContent">
+										<null></null>
+									</Content>
 									<Color3 name="IconTint">
 										<R>0</R>
 										<G>0</G>
@@ -17223,6 +17420,9 @@ return unwrap]]></ProtectedString>
 							</Item>
 							<Item class="Folder" referent="RBX456FC62C433149F39BD884348341FC9C">
 								<Properties>
+									<Content name="ExplorerIconContent">
+										<null></null>
+									</Content>
 									<Color3 name="IconTint">
 										<R>0</R>
 										<G>0</G>
@@ -17822,6 +18022,9 @@ return nil]]></ProtectedString>
 					</Item>
 					<Item class="Folder" referent="RBXB376BB3DE19D44AD853F68DBFAD07BA3">
 						<Properties>
+							<Content name="ExplorerIconContent">
+								<null></null>
+							</Content>
 							<Color3 name="IconTint">
 								<R>0</R>
 								<G>0</G>
@@ -18482,42 +18685,6 @@ end
 				</Properties>
 			</Item>
 		</Item>
-		<Item class="Folder" referent="RBXF69463FB410841109C986F33AED261ED">
-			<Properties>
-				<Color3 name="IconTint">
-					<R>0</R>
-					<G>0</G>
-					<B>0</B>
-				</Color3>
-				<BinaryString name="AttributesSerialize"></BinaryString>
-				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-				<bool name="DefinesCapabilities">false</bool>
-				<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
-				<string name="Name">Packages</string>
-				<BinaryString name="SerializedOverrides"></BinaryString>
-				<int64 name="SourceAssetId">-1</int64>
-				<SharedString name="Tags">vq3zFj7ddPsNc4SVANyGyw==</SharedString>
-				<UniqueId name="UniqueId">1334ad8cae1c57e20ae4208b00003498</UniqueId>
-			</Properties>
-			<Item class="Folder" referent="RBXA7BA31F9112942B8A280BA3BBF9936ED">
-				<Properties>
-					<Color3 name="IconTint">
-						<R>0</R>
-						<G>0</G>
-						<B>0</B>
-					</Color3>
-					<BinaryString name="AttributesSerialize"></BinaryString>
-					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-					<bool name="DefinesCapabilities">false</bool>
-					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
-					<string name="Name">_Index</string>
-					<BinaryString name="SerializedOverrides"></BinaryString>
-					<int64 name="SourceAssetId">-1</int64>
-					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<UniqueId name="UniqueId">1334ad8cae1c57e20ae4208b00003499</UniqueId>
-				</Properties>
-			</Item>
-		</Item>
 	</Item>
 	<Item class="ServerScriptService" referent="RBX21B75B852B064780A7E660B29D9436F8">
 		<Properties>
@@ -18534,6 +18701,9 @@ end
 		</Properties>
 		<Item class="Folder" referent="RBX25CCF65969754EF781248FC2CC1825E2">
 			<Properties>
+				<Content name="ExplorerIconContent">
+					<null></null>
+				</Content>
 				<Color3 name="IconTint">
 					<R>0</R>
 					<G>0</G>
@@ -18551,6 +18721,9 @@ end
 			</Properties>
 			<Item class="Folder" referent="RBX2569535C6FC948879C5244583A523D70">
 				<Properties>
+					<Content name="ExplorerIconContent">
+						<null></null>
+					</Content>
 					<Color3 name="IconTint">
 						<R>0</R>
 						<G>0</G>
@@ -18631,6 +18804,7 @@ end
 				<G>0.5</G>
 				<B>0.5</B>
 			</Color3>
+			<float name="AmbientOcclusionIntensity">1</float>
 			<float name="Brightness">1.98124921</float>
 			<Color3 name="ColorShift_Bottom">
 				<R>0</R>
@@ -18655,6 +18829,7 @@ end
 			<float name="FogStart">0</float>
 			<float name="GeographicLatitude">41.7332993</float>
 			<bool name="GlobalShadows">false</bool>
+			<token name="LightAttenuationMode">0</token>
 			<token name="LightingStyle">1</token>
 			<Color3 name="OutdoorAmbient">
 				<R>0.5</R>
@@ -18794,6 +18969,19 @@ return {
 			<int64 name="SourceAssetId">-1</int64>
 			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 			<UniqueId name="UniqueId">7b943991ff5a96090ae2d2080000069d</UniqueId>
+		</Properties>
+	</Item>
+	<Item class="VideoScreenCaptureService" referent="RBX3DB100EB77E6453683BA1F1419C15478">
+		<Properties>
+			<BinaryString name="AttributesSerialize"></BinaryString>
+			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+			<bool name="DefinesCapabilities">false</bool>
+			<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+			<string name="Name">VideoScreenCaptureService</string>
+			<BinaryString name="SerializedOverrides"></BinaryString>
+			<int64 name="SourceAssetId">-1</int64>
+			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+			<UniqueId name="UniqueId">5121f43bbb2efd3b0b304c3800000468</UniqueId>
 		</Properties>
 	</Item>
 	<SharedStrings>
