@@ -7109,25 +7109,69 @@ local function create_packages(name, realm)
 	return folder, index
 end
 
-local function createLocalDependencyDirectors(source, dependencies, realm)
-	local packages = find_packages(realm)
-	if not packages then
-		return
+local function findDirector(packages, alias, specifier)
+	local director = packages:FindFirstChild(alias)
+	if director and director:IsA("ModuleScript") then
+		return director
 	end
+	if type(specifier) ~= "string" then
+		return nil
+	end
+	local packageIdentifier = getPackageIdentifier(specifier:match("^([^@]+)") or "")
+	for _, child in ipairs(packages:GetChildren()) do
+		if
+			child:IsA("ModuleScript")
+			and child:GetAttribute("loomPackageIdentifier") == packageIdentifier
+		then
+			return child
+		end
+	end
+	return nil
+end
 
+-- A package's dependencies can live in another realm (a shared package with a
+-- server-only dependency, for example), so search its own realm first.
+local function getSearchRealms(realm)
+	if typeof(realm) == "Instance" then
+		return { realm } -- custom install targets stay self-contained
+	elseif realm == "server" or realm == true then
+		return { "server", "shared" }
+	elseif realm == "dev" then
+		return { "dev", "shared", "server" }
+	end
+	return { "shared", "server" }
+end
+
+-- Relative paths are only used inside one service. Across services (e.g.
+-- ReplicatedStorage -> ServerScriptService) require the instance directly.
+local function getRequireCode(source, target)
+	for _, service in ipairs({ ReplicatedStorage, ServerScriptService }) do
+		if target:IsDescendantOf(service) and not source:IsDescendantOf(service) then
+			local expression = `game:GetService("{service.ClassName}")`
+			local names = {}
+			local current = target
+			while current ~= service do
+				table.insert(names, 1, current.Name)
+				current = current.Parent
+			end
+			for _, name in ipairs(names) do
+				expression ..= (":WaitForChild(%q)"):format(name)
+			end
+			return `return require({expression})`
+		end
+	end
+	return `return require("{getPathTo(source, target)}")`
+end
+
+local function createLocalDependencyDirectors(source, dependencies, realm)
 	for _, alias in ipairs(getDependencyKeys({ dependencies = dependencies })) do
-		local targetDirector = packages:FindFirstChild(alias)
+		local targetDirector = nil
 		local specifier = dependencies[alias]
-		if not targetDirector and type(specifier) == "string" then
-			local packageIdentifier = getPackageIdentifier(specifier:match("^([^@]+)") or "")
-			for _, child in ipairs(packages:GetChildren()) do
-				if
-					child:IsA("ModuleScript")
-					and child:GetAttribute("loomPackageIdentifier") == packageIdentifier
-				then
-					targetDirector = child
-					break
-				end
+		for _, searchRealm in ipairs(getSearchRealms(realm)) do
+			local packages = find_packages(searchRealm)
+			targetDirector = packages and findDirector(packages, alias, specifier)
+			if targetDirector then
+				break
 			end
 		end
 
@@ -7137,11 +7181,10 @@ local function createLocalDependencyDirectors(source, dependencies, realm)
 				existing:Destroy()
 			end
 
-			local path = getPathTo(source, targetDirector)
 			local moduleRef = new("ModuleScript", {
 				Name = alias,
 				Parent = source,
-				Source = `return require("{path}")`,
+				Source = getRequireCode(source, targetDirector),
 			})
 			if moduleRef then
 				moduleRef:SetAttribute("loomManaged", true)
@@ -11101,8 +11144,8 @@ return {}
 						<Properties>
 							<Content name="LinkedSource"><null></null></Content>
 							<ProtectedString name="Source"><![CDATA[local module = {
-	Version = ".git",
-	VersionTip = " (dev)",
+	Version = "1.4.3",
+	VersionTip = "-lts",
 
 	MaxCachedZips = 2 ^ 3,
 
@@ -11700,10 +11743,10 @@ local function tableToString(tb): string
 		str = str .. (" "):rep(2) .. "[" .. keyStr .. "] = "
 		if valueType == "table" then
 			str = str .. tableToString(value)
-		elseif valueType == "number" then
-			str = str .. value
+		elseif valueType == "number" or valueType == "boolean" then
+			str = str .. tostring(value)
 		else
-			str = str .. string.format(`"%s"`, value)
+			str = str .. string.format("%q", tostring(value))
 		end
 		str = str .. ",\n"
 	end
@@ -12222,6 +12265,15 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 	local packageMain = nil
 	local packageJsonDirectory = ""
 
+	-- A project whose root $path is one script (ProfileStore does this) IS that
+	-- script; the other files in the zip aren't part of the package.
+	local rootFile = nil
+	for _, mapping in ipairs(pathMappings or {}) do
+		if mapping.logical == "" and isLuauFile(mapping.physical) then
+			rootFile = mapping.physical
+		end
+	end
+
 	local entries = {}
 	for _, name, offset, size, packed, crc in zzlib.files(buf) do
 		table.insert(
@@ -12261,6 +12313,11 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 		local isRbx = isRbxFile(name)
 
 		if isDir then
+			skipped += 1
+			continue
+		end
+
+		if rootFile and name ~= rootFile and not isWally then
 			skipped += 1
 			continue
 		end
@@ -12403,7 +12460,9 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 		end
 
 		-- Resolve path parts (remapped through the project file, if any)
-		local remappedName = remapPhysicalPath(name, pathMappings)
+		-- The root script keeps its file name, as remapping would leave it blank
+		local remappedName = name == rootFile and name:match("[^/]+$")
+			or remapPhysicalPath(name, pathMappings)
 		local dir, filename = remappedName:match("^(.*)/([^/]+)$")
 		if not dir then
 			dir = ""
@@ -12483,7 +12542,7 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 			and dir == ""
 			and object
 			and object:IsA("ModuleScript")
-			and isInitFile(filename)
+			and (isInitFile(filename) or name == rootFile)
 			and parentInstance == root
 		then
 			rootInit = object
@@ -18699,48 +18758,6 @@ end
 			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 			<UniqueId name="UniqueId">461f0080d2ce3ba20a6974d00000039c</UniqueId>
 		</Properties>
-		<Item class="Folder" referent="RBX25CCF65969754EF781248FC2CC1825E2">
-			<Properties>
-				<Content name="ExplorerIconContent">
-					<null></null>
-				</Content>
-				<Color3 name="IconTint">
-					<R>0</R>
-					<G>0</G>
-					<B>0</B>
-				</Color3>
-				<BinaryString name="AttributesSerialize"></BinaryString>
-				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-				<bool name="DefinesCapabilities">false</bool>
-				<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
-				<string name="Name">Packages</string>
-				<BinaryString name="SerializedOverrides"></BinaryString>
-				<int64 name="SourceAssetId">-1</int64>
-				<SharedString name="Tags">vq3zFj7ddPsNc4SVANyGyw==</SharedString>
-				<UniqueId name="UniqueId">1334ad8cae1c57e20ae4208b00003496</UniqueId>
-			</Properties>
-			<Item class="Folder" referent="RBX2569535C6FC948879C5244583A523D70">
-				<Properties>
-					<Content name="ExplorerIconContent">
-						<null></null>
-					</Content>
-					<Color3 name="IconTint">
-						<R>0</R>
-						<G>0</G>
-						<B>0</B>
-					</Color3>
-					<BinaryString name="AttributesSerialize"></BinaryString>
-					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-					<bool name="DefinesCapabilities">false</bool>
-					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
-					<string name="Name">_Index</string>
-					<BinaryString name="SerializedOverrides"></BinaryString>
-					<int64 name="SourceAssetId">-1</int64>
-					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<UniqueId name="UniqueId">1334ad8cae1c57e20ae4208b00003497</UniqueId>
-				</Properties>
-			</Item>
-		</Item>
 	</Item>
 	<Item class="ServerStorage" referent="RBX8C11EB737ECD4FB289435B598D326BF7">
 		<Properties>
@@ -18984,6 +19001,19 @@ return {
 			<UniqueId name="UniqueId">5121f43bbb2efd3b0b304c3800000468</UniqueId>
 		</Properties>
 	</Item>
+	<Item class="AnimationFromVideoCreatorService" referent="RBX6482840C13F84029AFD0E3461FB67798">
+		<Properties>
+			<BinaryString name="AttributesSerialize"></BinaryString>
+			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+			<bool name="DefinesCapabilities">false</bool>
+			<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+			<string name="Name">Instance</string>
+			<BinaryString name="SerializedOverrides"></BinaryString>
+			<int64 name="SourceAssetId">-1</int64>
+			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+			<UniqueId name="UniqueId">4d4a6071364dc5da0b3df65700000747</UniqueId>
+		</Properties>
+	</Item>
 	<SharedStrings>
 		<SharedString md5="leDEa27wHRPaBssaK0OoqQ==">AQAAABUAAAACAAAAan8/AAUAAAAAAAADAAAAP39rIAMAAAAAAAAEAAAAf2Y/MAMAAAAAAAAF
 AAAAilY+UAMAAAAAAAAGAAAAj35fEAUAAAAAAAAHAAAAi21PEAIAAAAAAAAIAAAAZmxvgAMA
@@ -18991,7 +19021,6 @@ AAAAAAAJAAAAZbDqEAYAAAAAAAAKAAAAw8faMAUAAAAAAAALAAAAiVpHkAMAAAAAAAAMAAAA
 Oi4kQAUAAAAAAAANAAAAHh4lFAMAAAAAAAAOAAAAZlw7UAUAAAAAAAAPAAAA6JxKJAMAAAAA
 AAAQAAAAc3trYAUAAAAAAAARAAAAhHtacAMAAAAAAAASAAAAgcLgAAYAAAAAAAATAAAAc4RK
 BAUAAAAAAAAUAAAAxr21cAUAAAAAAAAVAAAAzq2UNAMAAAAAAAAWAAAAlJSMRAMAAAAAAAA=</SharedString>
-		<SharedString md5="vq3zFj7ddPsNc4SVANyGyw==">cGFja2FnZS1kaXJlY3RvcnkvQGpha2Vib3lnYW1lcjY0</SharedString>
 		<SharedString md5="yuZpQdnvvUBOTYh1jqZ2cA=="></SharedString>
 	</SharedStrings>
 </roblox>
