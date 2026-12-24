@@ -369,25 +369,69 @@ local function create_packages(name, realm)
 	return folder, index
 end
 
-local function createLocalDependencyDirectors(source, dependencies, realm)
-	local packages = find_packages(realm)
-	if not packages then
-		return
+local function findDirector(packages, alias, specifier)
+	local director = packages:FindFirstChild(alias)
+	if director and director:IsA("ModuleScript") then
+		return director
 	end
+	if type(specifier) ~= "string" then
+		return nil
+	end
+	local packageIdentifier = getPackageIdentifier(specifier:match("^([^@]+)") or "")
+	for _, child in ipairs(packages:GetChildren()) do
+		if
+			child:IsA("ModuleScript")
+			and child:GetAttribute("loomPackageIdentifier") == packageIdentifier
+		then
+			return child
+		end
+	end
+	return nil
+end
 
+-- A package's dependencies can live in another realm (a shared package with a
+-- server-only dependency, for example), so search its own realm first.
+local function getSearchRealms(realm)
+	if typeof(realm) == "Instance" then
+		return { realm } -- custom install targets stay self-contained
+	elseif realm == "server" or realm == true then
+		return { "server", "shared" }
+	elseif realm == "dev" then
+		return { "dev", "shared", "server" }
+	end
+	return { "shared", "server" }
+end
+
+-- Relative paths are only used inside one service. Across services (e.g.
+-- ReplicatedStorage -> ServerScriptService) require the instance directly.
+local function getRequireCode(source, target)
+	for _, service in ipairs({ ReplicatedStorage, ServerScriptService }) do
+		if target:IsDescendantOf(service) and not source:IsDescendantOf(service) then
+			local expression = `game:GetService("{service.ClassName}")`
+			local names = {}
+			local current = target
+			while current ~= service do
+				table.insert(names, 1, current.Name)
+				current = current.Parent
+			end
+			for _, name in ipairs(names) do
+				expression ..= (":WaitForChild(%q)"):format(name)
+			end
+			return `return require({expression})`
+		end
+	end
+	return `return require("{getPathTo(source, target)}")`
+end
+
+local function createLocalDependencyDirectors(source, dependencies, realm)
 	for _, alias in ipairs(getDependencyKeys({ dependencies = dependencies })) do
-		local targetDirector = packages:FindFirstChild(alias)
+		local targetDirector = nil
 		local specifier = dependencies[alias]
-		if not targetDirector and type(specifier) == "string" then
-			local packageIdentifier = getPackageIdentifier(specifier:match("^([^@]+)") or "")
-			for _, child in ipairs(packages:GetChildren()) do
-				if
-					child:IsA("ModuleScript")
-					and child:GetAttribute("loomPackageIdentifier") == packageIdentifier
-				then
-					targetDirector = child
-					break
-				end
+		for _, searchRealm in ipairs(getSearchRealms(realm)) do
+			local packages = find_packages(searchRealm)
+			targetDirector = packages and findDirector(packages, alias, specifier)
+			if targetDirector then
+				break
 			end
 		end
 
@@ -397,11 +441,10 @@ local function createLocalDependencyDirectors(source, dependencies, realm)
 				existing:Destroy()
 			end
 
-			local path = getPathTo(source, targetDirector)
 			local moduleRef = new("ModuleScript", {
 				Name = alias,
 				Parent = source,
-				Source = `return require("{path}")`,
+				Source = getRequireCode(source, targetDirector),
 			})
 			if moduleRef then
 				moduleRef:SetAttribute("loomManaged", true)

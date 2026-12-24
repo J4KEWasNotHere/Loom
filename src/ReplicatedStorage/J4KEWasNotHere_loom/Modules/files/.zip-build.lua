@@ -409,6 +409,15 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 	local packageMain = nil
 	local packageJsonDirectory = ""
 
+	-- A project whose root $path is one script (ProfileStore does this) IS that
+	-- script; the other files in the zip aren't part of the package.
+	local rootFile = nil
+	for _, mapping in ipairs(pathMappings or {}) do
+		if mapping.logical == "" and isLuauFile(mapping.physical) then
+			rootFile = mapping.physical
+		end
+	end
+
 	local entries = {}
 	for _, name, offset, size, packed, crc in zzlib.files(buf) do
 		table.insert(
@@ -448,6 +457,11 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 		local isRbx = isRbxFile(name)
 
 		if isDir then
+			skipped += 1
+			continue
+		end
+
+		if rootFile and name ~= rootFile and not isWally then
 			skipped += 1
 			continue
 		end
@@ -590,7 +604,9 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 		end
 
 		-- Resolve path parts (remapped through the project file, if any)
-		local remappedName = remapPhysicalPath(name, pathMappings)
+		-- The root script keeps its file name, as remapping would leave it blank
+		local remappedName = name == rootFile and name:match("[^/]+$")
+			or remapPhysicalPath(name, pathMappings)
 		local dir, filename = remappedName:match("^(.*)/([^/]+)$")
 		if not dir then
 			dir = ""
@@ -670,7 +686,7 @@ local function importZip(buf, root, includes, excludes, pathMappings)
 			and dir == ""
 			and object
 			and object:IsA("ModuleScript")
-			and isInitFile(filename)
+			and (isInitFile(filename) or name == rootFile)
 			and parentInstance == root
 		then
 			rootInit = object

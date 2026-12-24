@@ -117,10 +117,10 @@ local function tableToString(tb): string
 		str = str .. (" "):rep(2) .. "[" .. keyStr .. "] = "
 		if valueType == "table" then
 			str = str .. tableToString(value)
-		elseif valueType == "number" then
-			str = str .. value
+		elseif valueType == "number" or valueType == "boolean" then
+			str = str .. tostring(value)
 		else
-			str = str .. string.format(`"%s"`, value)
+			str = str .. string.format("%q", tostring(value))
 		end
 		str = str .. ",\n"
 	end
